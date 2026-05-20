@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Authenticating...</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+</head>
+
+<body style="background:#05070a;color:white;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;flex-direction:column;">
+
+  <h3>Completing login...</h3>
+  <p id="status">Please wait</p>
+
+  <script>
+    // Get current base URL (works for localhost, ngrok, domain)
+    function getBaseURL() {
+      return window.location.origin;
+    }
+
+    // Helper: Base64 URL encode
+    function base64URLEncode(str) {
+      return btoa(String.fromCharCode(...new Uint8Array(str)))
+        .replace(/\+/g, '-')
+        .replace(/\//g, '_')
+        .replace(/=/g, '');
+    }
+
+    const status = document.getElementById("status");
+
+    // ============================================================
+    // CHANGE 1: Now handles authorization code (not just token)
+    // ============================================================
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get("code");
+    const state = params.get("state");
+    const error = params.get("error");
+
+    // CHANGE 2: Check for errors from Deriv
+    if (error) {
+      status.innerText = "Login failed: " + error;
+      setTimeout(() => {
+        window.location.href = getBaseURL() + "/index.html";
+      }, 3000);
+    }
+    // CHANGE 3: Exchange authorization code for access token
+    else if (code) {
+      // Verify state matches (CSRF protection)
+      const savedState = localStorage.getItem("oauth_state");
+      if (state !== savedState) {
+        status.innerText = "Security error: State mismatch.";
+        setTimeout(() => {
+          window.location.href = getBaseURL() + "/index.html";
+        }, 2000);
+      } else {
+        status.innerText = "Exchanging code for token...";
+
+        const codeVerifier = localStorage.getItem("code_verifier");
+        const clientId = "33kakrqYqD3FzqivXmLbE"; // CHANGE 4: Your actual App ID
+
+        // CHANGE 5: Token exchange request to Deriv API
+        fetch("https://oauth.deriv.com/oauth2/token", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+          },
+          body: new URLSearchParams({
+            grant_type: "authorization_code",
+            client_id: clientId,
+            code: code,
+            code_verifier: codeVerifier,
+            redirect_uri: window.location.origin + "/callback.html",
+          }),
+        })
+          .then((response) => response.json())
+          .then((data) => {
+            if (data.access_token) {
+              // CHANGE 6: Save the real access token
+              localStorage.setItem("deriv_token", data.access_token);
+
+              if (data.account_id) {
+                localStorage.setItem("account_id", data.account_id);
+              }
+
+              // Clean up PKCE values
+              localStorage.removeItem("code_verifier");
+              localStorage.removeItem("oauth_state");
+
+              status.innerText = "Login successful. Redirecting...";
+              setTimeout(() => {
+                window.location.href = getBaseURL() + "/index.html";
+              }, 900);
+            } else {
+              status.innerText = "Token exchange failed: " + JSON.stringify(data);
+              setTimeout(() => {
+                window.location.href = getBaseURL() + "/index.html";
+              }, 3000);
+            }
+          })
+          .catch((err) => {
+            status.innerText = "Network error: " + err.message;
+            setTimeout(() => {
+              window.location.href = getBaseURL() + "/index.html";
+            }, 3000);
+          });
+      }
+    }
+    // CHANGE 7: Fallback for legacy direct token (backward compatibility)
+    else {
+      const token =
+        params.get("access_token") ||
+        params.get("token");
+
+      const accountId = params.get("account_id");
+
+      if (token) {
+        localStorage.setItem("deriv_token", token);
+        if (accountId) {
+          localStorage.setItem("account_id", accountId);
+        }
+        status.innerText = "Login successful. Redirecting...";
+        setTimeout(() => {
+          window.location.href = getBaseURL() + "/index.html";
+        }, 900);
+      } else {
+        status.innerText = "Login failed or cancelled.";
+        setTimeout(() => {
+          window.location.href = getBaseURL() + "/index.html";
+        }, 2000);
+      }
+    }
+  </script>
+
+</body>
+</html>

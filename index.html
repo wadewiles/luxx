@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LuxLupez Traders</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-[#05070a] text-slate-300 font-sans overflow-hidden">
+
+    <!-- Premium Glass Header -->
+    <nav class="h-20 bg-[#0d1117]/60 backdrop-blur-xl border-b border-white/5 flex items-center justify-between px-8 z-[100] relative">
+        <div class="flex items-center gap-12">
+            <!-- Brand with unique "Scanner" effect -->
+            <div class="relative group cursor-pointer">
+                <div class="text-white font-black text-2xl tracking-[0.2em] uppercase">
+                    Lux<span class="text-green-500">Lupez</span>
+                </div>
+                <div class="absolute -bottom-1 left-0 w-0 h-[2px] bg-green-500 group-hover:w-full transition-all duration-500"></div>
+            </div>
+            
+            <!-- Styled Horizontal Links -->
+            <div class="hidden lg:flex items-center gap-2">
+                <a href="#" onclick="showPage('dashboard')" class="nav-item active" data-label="TERMINAL">HOME</a>
+                <a href="#" onclick="showPage('ai')" class="nav-item" data-label="LUPEZ-AI">LUPEZ-AI</a>
+                <a href="#" onclick="showPage('deposit')" class="nav-item" data-label="FUNDS">FUNDS</a>
+                <a href="#" onclick="showPage('login')" class="nav-item" data-label="SECURE">SECURE-ACCESS</a>
+            </div>
+        </div>
+
+        <!-- Live Status Display -->
+          <button onclick="loginWithDeriv()" class="bg-white text-black text-[11px] font-black px-6 py-2.5 rounded-sm hover:bg-green-500 transition-all uppercase tracking-tighter">
+    Login
+</button>
+        </div>
+    </nav>
+
+    <!-- Content Engine -->
+    <main id="view-container" class="h-[calc(100vh-80px)] w-full overflow-hidden">
+        <!-- Dashboard / Iframe injected here -->
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>
